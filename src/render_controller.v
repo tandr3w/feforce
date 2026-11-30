@@ -2,9 +2,18 @@ module render_controller (
     input wire clk,
     input wire rst,
 
-    input wire [11:0] rotate, // inputs for rotate and translate
+    // input wire [11:0] rotate, // inputs for rotate and translate
+
+    input wire [11:0] x_rotate;
+    input wire [11:0] y_rotate;
+    input wire [11:0] z_rotate;
+
     input wire [11:0] light_rotate,
-    input wire [15:0] translate,
+    // input wire [15:0] translate,
+
+    input wire [15:0] translate_x;
+    input wire [15:0] translate_z; 
+
     input [1:0] texture_index,
     input [11:0] object_index,
 
@@ -29,15 +38,30 @@ module render_controller (
     reg [2:0] state;
     reg [11:0] prev_rotate;
     reg [11:0] prev_light_rotate;
-    reg [15:0] prev_translate;
+    // reg [15:0] prev_translate;
+
+    reg [15:0] prev_translate_x; 
+    reg [15:0] prev_translate_z;  
+
+
     reg [1:0] prev_texture;
     reg [11:0] prev_object;
 
     reg [11:0] curr_triangle;
 
-    reg [12:0] object_ends [0:4095];
+    // reg [12:0] object_ends [0:4095];
+    // initial begin // store the triangle number that each object ends at
+    //     $readmemh("object_ends.hex", object_ends);
+    // end
+
+
+    reg [12:0] object_ends [0:4];
     initial begin // store the triangle number that each object ends at
-        $readmemh("sim/object_ends.hex", object_ends);
+        `ifdef DESIM
+            $readmemh("object_ends.hex", object_ends);
+        `else
+            $readmemh("sim/object_ends.hex", object_ends);
+        `endif
     end
     assign is_last_object = object_ends[object_index + 1][12]; // bit 13 is set to 1 for the last object
 
@@ -121,8 +145,16 @@ module render_controller (
         .rst(rst),
         .start(transformer_start),
 
-        .translate(translate),
-        .rotate(rotate),
+        // .translate(translate),
+        .x_transform(translate_x),
+        .x_transform(translate_z), 
+
+
+        // .rotate(rotate),
+        .rotate_x(x_rotate),
+        .rotate_y(y_rotate),
+        .rotate_z(z_rotate),
+
         .light_rotate(light_rotate),
 
         .x0(x0), .y0(y0), .z0(z0),
