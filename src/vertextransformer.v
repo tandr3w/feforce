@@ -304,7 +304,7 @@
 
         // need intermediates for intermediates
         // better to do a single shift at the end
-        
+
 
         wire signed [31:0] xyz_inner_b1, xyz_inner_b2, xyz_inner_c1, xyz_inner_c2;
 
@@ -401,13 +401,13 @@
         assign nx_out_intermediate_b = ny * b1 >>> 15;
         assign nx_out_intermediate_c = nz * c1 >>> 15;
 
-        assign ny_out_intermediate_a = x2 * a2 >>> 15; 
-        assign ny_out_intermediate_b = y2 * b2 >>> 15;
-        assign ny_out_intermediate_c = z2 * c2 >>> 15;
+        assign ny_out_intermediate_a = nx * a2 >>> 15; 
+        assign ny_out_intermediate_b = ny * b2 >>> 15;
+        assign ny_out_intermediate_c = nz * c2 >>> 15;
 
-        assign nz_out_intermediate_a = x2 * a3 >>> 15; 
-        assign nz_out_intermediate_b = y2 * b3 >>> 15;
-        assign nz_out_intermediate_c = z2 * c3 >>> 15;
+        assign nz_out_intermediate_a = nx * a3 >>> 15; 
+        assign nz_out_intermediate_b = ny * b3 >>> 15;
+        assign nz_out_intermediate_c = nz * c3 >>> 15;
 
         assign sum_nx = nx_out_intermediate_a + nx_out_intermediate_b + nx_out_intermediate_c;
         assign sum_ny = ny_out_intermediate_a + ny_out_intermediate_b + ny_out_intermediate_c;
