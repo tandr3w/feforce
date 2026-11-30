@@ -6,4 +6,4 @@ if exist work rmdir /S /Q work
 vlib work
 vlog ./*.v
 vlog ../tb/*.v
-vlog ../src/*.v 
+vlog +define+DESIM ../src/*.v

@@ -35,9 +35,13 @@ module render_controller (
 
     reg [11:0] curr_triangle;
 
-    reg [12:0] object_ends [0:4095];
+    reg [12:0] object_ends [0:4];
     initial begin // store the triangle number that each object ends at
-        $readmemh("sim/object_ends.hex", object_ends);
+        `ifdef DESIM
+            $readmemh("object_ends.hex", object_ends);
+        `else
+            $readmemh("sim/object_ends.hex", object_ends);
+        `endif
     end
     assign is_last_object = object_ends[object_index + 1][12]; // bit 13 is set to 1 for the last object
 
