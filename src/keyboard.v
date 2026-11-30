@@ -156,10 +156,13 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
                 else
                     rotate_x_input <= rotate_x_input + (16'd1 << 4);
             end
-
             
             else if (Serial[8:1] == 8'h3C) begin // U: rotate z axis(screen) left
                 rotate_z_input <= rotate_z_input + (16'd1 << 4);
+            end
+
+            else if (Serial[8:1] == 8'h44) begin // O: rotate z axis(screen) right
+                rotate_z_input <= rotate_z_input - (16'd1 << 4);               
             end
 
             else if (Serial[8:1] == 8'h23) begin // D: move right
@@ -177,18 +180,18 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
             end
 
             else if (Serial[8:1] == 8'h15) begin // Q: move away
-                translate_z <= translate_z + (16'd1 << 4);
+                translate_z <= translate_z + (16'd1 << 6);
             end
 
             else if (Serial[8:1] == 8'h24) begin // E: move towards
-                translate_z <= translate_z - (16'd1 << 4);
+                translate_z <= translate_z - (16'd1 << 6);
             end
 
             else if (Serial[8:1] == 8'h2C) begin // T: change texture
                 // texture_index <= texture_index + 1;
                 texture_index <= texture_index + 1;
             end
-            else if (Serial[8:1] == 8'h44) begin // O: change object
+            else if (Serial[8:1] == 8'h4D) begin // P: change object
                 object_index <= is_last_object ? 0 : object_index + 1;
             end
         end

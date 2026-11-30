@@ -46,6 +46,7 @@
 
         reg [1:0] state;
         reg [3:0] angle_step; // loading stuff
+        reg [1:0] compute_step;
         //parameter [15:0] rotation = 16'b0000001010000000; // rotation amt(smth) in 10.6 *fix change to binary angle map
         // parameter [11:0] rotation = 12'b000101110010;
         // wire [11:0] rotation;
@@ -196,6 +197,7 @@
                 is_done <= 1'b0;
                 state <= IDLE; 
                 angle_step <= 0;
+                compute_step <= 0;
 
             end
             else begin 
@@ -207,6 +209,7 @@
                     // cur_angle <= 12'b0;
                     if (start) begin
                         angle_step <= 0;
+                        compute_step <= 0;
                         state <= LOAD_ANGLES;
                     end
 
@@ -235,45 +238,51 @@
                         angle_step <= angle_step + 1'b1;
                 end
 
+                // add a compute stage so we have 1 cycle to calculate --> avoids timing violation
+
                 COMPUTE: begin 
-                    x0_out <= sum_x0;
-                    y0_out <= sum_y0;
-                    z0_out <= sum_z0; 
-                    
-                    x1_out <= sum_x1;
-                    y1_out <= sum_y1;
-                    z1_out <= sum_z1;
+                    if (compute_step == 2) begin
+                        x0_out <= sum_x0;
+                        y0_out <= sum_y0;
+                        z0_out <= sum_z0; 
+                        
+                        x1_out <= sum_x1;
+                        y1_out <= sum_y1;
+                        z1_out <= sum_z1;
 
-                    x2_out <= sum_x2;
-                    y2_out <= sum_y2;
-                    z2_out <= sum_z2;
-                    // x0_out <= x0;
-                    // y0_out <= y0;
-                    // z0_out <= z0 + 16'd3072;
+                        x2_out <= sum_x2;
+                        y2_out <= sum_y2;
+                        z2_out <= sum_z2;
+                        // x0_out <= x0;
+                        // y0_out <= y0;
+                        // z0_out <= z0 + 16'd3072;
 
-                    // x1_out <= x1;
-                    // y1_out <= y1;
-                    // z1_out <= z1 + 16'd3072;
+                        // x1_out <= x1;
+                        // y1_out <= y1;
+                        // z1_out <= z1 + 16'd3072;
 
-                    // x2_out <= x2;
-                    // y2_out <= y2;
-                    // z2_out <= z2 + 16'd3072;
+                        // x2_out <= x2;
+                        // y2_out <= y2;
+                        // z2_out <= z2 + 16'd3072;
 
-                    nx_out <= sum_nx;
-                    ny_out <= sum_ny; 
-                    nz_out <= sum_nz;
-                    // nx_out <= nx;
-                    // ny_out <= ny;
-                    // nz_out <= nz;
+                        nx_out <= sum_nx;
+                        ny_out <= sum_ny; 
+                        nz_out <= sum_nz;
+                        // nx_out <= nx;
+                        // ny_out <= ny;
+                        // nz_out <= nz;
 
-                    light_x_out <= sum_lx;
-                    light_y_out <= sum_ly;
-                    light_z_out <= sum_lz;
-                    // light_x_out <= LIGHT_X;
-                    // light_y_out <= LIGHT_Y;
-                    // light_z_out <= LIGHT_Z;
-                    state <= DONE;// iify
-                    
+                        light_x_out <= sum_lx;
+                        light_y_out <= sum_ly;
+                        light_z_out <= sum_lz;
+                        // light_x_out <= LIGHT_X;
+                        // light_y_out <= LIGHT_Y;
+                        // light_z_out <= LIGHT_Z;
+                        state <= DONE;// iify
+                    end
+                    else begin
+                        compute_step <= compute_step + 1'b1;
+                    end
                 end
 
                 DONE: begin 
@@ -328,20 +337,14 @@
         // need intermediates for intermediates
         // better to do a single shift at the end
 
-        wire signed [31:0] xyz_inner_b12, xyz_inner_c12; // xyz_inner_b2, xyz_inner_c2;
-
-        assign xyz_inner_b12 = sine_angle_y * sine_angle_x; // do a shift later
-        // assign xyz_inner_b2 = sine_angle_z * sine_angle_y; 
-        assign xyz_inner_c12 = sine_angle_y * cosine_angle_x; 
-        // assign xyz_inner_c2 = sine_angle_z * sine_angle_y;
-
+        reg signed [31:0] xyz_inner_b12, xyz_inner_c12; // xyz_inner_b2, xyz_inner_c2;
 
         // cut down on multiplication(do it in multiple cycles)
-        wire signed [47:0] xyz_angles_b1, xyz_angles_b2, xyz_angles_c1, xyz_angles_c2;  
+        reg signed [47:0] xyz_angles_b1, xyz_angles_b2, xyz_angles_c1, xyz_angles_c2;  
 
-        wire signed [31:0] xz_angles_b1, xz_angles_b2, xz_angles_c1, xz_angles_c2; 
-        wire signed [31:0] a1, a2, a3, b1, b2, b3, c1, c2, c3;
-
+        reg signed [31:0] xz_angles_b1, xz_angles_b2, xz_angles_c1, xz_angles_c2; 
+        reg signed [31:0] a1_scaled, a2_scaled, a3_scaled, b1_scaled, b2_scaled, b3_scaled, c1_scaled, c2_scaled, c3_scaled;
+        wire signed [15:0] a1, a2, a3, b1, b2, b3, c1, c2, c3;
 
         wire signed [47:0] x0_out_intermediate_a, x0_out_intermediate_b, x0_out_intermediate_c;
         wire signed [47:0] y0_out_intermediate_a, y0_out_intermediate_b, y0_out_intermediate_c;
@@ -361,44 +364,59 @@
 
 
 
+        always@ (posedge clk) begin
 
-        assign xyz_angles_b1 = (cosine_angle_z * xyz_inner_b12) >>> 30; // precompute some values once
-        assign xz_angles_b1 = (sine_angle_z * cosine_angle_x) >>> 15;
-        assign xyz_angles_b2 = (sine_angle_z * xyz_inner_b12) >>> 30;
-        assign xz_angles_b2 = (cosine_angle_z * cosine_angle_x) >>> 15;
+            xyz_inner_b12 <= sine_angle_y * sine_angle_x; // do a shift later
+            // assign xyz_inner_b2 = sine_angle_z * sine_angle_y; 
+            xyz_inner_c12 <= sine_angle_y * cosine_angle_x; 
+            // assign xyz_inner_c2 = sine_angle_z * sine_angle_y;
 
-        assign xyz_angles_c1 = (cosine_angle_z * xyz_inner_c12) >>> 30;
-        assign xz_angles_c1 = (sine_angle_z * sine_angle_x) >>> 15; 
-        assign xyz_angles_c2 = (sine_angle_z * xyz_inner_c12) >>> 30;
-        assign xz_angles_c2 = (cosine_angle_z * sine_angle_x) >>> 15;
+            xyz_angles_b1 <= (cosine_angle_z * xyz_inner_b12) >>> 30; // precompute some values once
+            xz_angles_b1 <= (sine_angle_z * cosine_angle_x) >>> 15;
+            xyz_angles_b2 <= (sine_angle_z * xyz_inner_b12) >>> 30;
+            xz_angles_b2 <= (cosine_angle_z * cosine_angle_x) >>> 15;
 
-        // letter means columns
-        assign a1 = (cosine_angle_z * cosine_angle_y); // 1.15 * 1.15 shift right by uhhhhhh 15 to get binary point back
-        assign a2 = (sine_angle_z * cosine_angle_y); 
-        assign a3 = -sine_angle_y; 
+            xyz_angles_c1 <= (cosine_angle_z * xyz_inner_c12) >>> 30;
+            xz_angles_c1 <= (sine_angle_z * sine_angle_x) >>> 15; 
+            xyz_angles_c2 <= (sine_angle_z * xyz_inner_c12) >>> 30;
+            xz_angles_c2 <= (cosine_angle_z * sine_angle_x) >>> 15;
 
-        assign b1 = xyz_angles_b1 - xz_angles_b1; // alr in desired 1.15
-        assign b2 = xyz_angles_b2 + xz_angles_b2; 
-        assign b3 = (cosine_angle_y * sine_angle_x);
+            // letter means columns
+            a1_scaled <= (cosine_angle_z * cosine_angle_y); // 1.15 * 1.15 shift right by uhhhhhh 15 to get binary point back
+            a2_scaled <= (sine_angle_z * cosine_angle_y); 
+            a3_scaled <= -sine_angle_y; 
 
-        assign c1 = xyz_angles_c1 + xz_angles_c1;
-        assign c2 = xyz_angles_c2 - xz_angles_c2; 
-        assign c3 = (cosine_angle_y * cosine_angle_x); 
+            b1_scaled <= xyz_angles_b1 - xz_angles_b1; // alr in desired 1.15
+            b2_scaled <= xyz_angles_b2 + xz_angles_b2; 
+            b3_scaled <= (cosine_angle_y * sine_angle_x);
 
+            c1_scaled <= xyz_angles_c1 + xz_angles_c1;
+            c2_scaled <= xyz_angles_c2 - xz_angles_c2; 
+            c3_scaled <= (cosine_angle_y * cosine_angle_x); 
+
+        end
         // vector matrix multiplication
         // 1.15 * 8.8 means position bit is at 23, so shift right to 15 to get our 8.8 back
-        
-        assign x0_out_intermediate_a = (x0 * a1) >>> 30;
+        assign a1 = a1_scaled >>> 15;
+        assign a2 = a2_scaled >>> 15;
+        assign a3 = a3_scaled;
+        assign b1 = b1_scaled;
+        assign b2 = b2_scaled;
+        assign b3 = b3_scaled >>> 15;
+        assign c1 = c1_scaled;
+        assign c2 = c2_scaled;
+        assign c3 = c3_scaled >>> 15;
+        assign x0_out_intermediate_a = (x0 * a1) >>> 15;
         assign x0_out_intermediate_b = (y0 * b1) >>> 15;
         assign x0_out_intermediate_c = (z0 * c1) >>> 15;
 
-        assign y0_out_intermediate_a = (x0 * a2) >>> 30; 
+        assign y0_out_intermediate_a = (x0 * a2) >>> 15; 
         assign y0_out_intermediate_b = (y0 * b2) >>> 15;
         assign y0_out_intermediate_c = (z0 * c2) >>> 15;
 
         assign z0_out_intermediate_a = (x0 * a3) >>> 15; 
-        assign z0_out_intermediate_b = (y0 * b3) >>> 30;
-        assign z0_out_intermediate_c = (z0 * c3) >>> 30;
+        assign z0_out_intermediate_b = (y0 * b3) >>> 15;
+        assign z0_out_intermediate_c = (z0 * c3) >>> 15;
 
         assign sum_x0 = x0_out_intermediate_a + x0_out_intermediate_b + x0_out_intermediate_c + translation_x;
         assign sum_y0 = y0_out_intermediate_a + y0_out_intermediate_b + y0_out_intermediate_c + translation_y;
@@ -406,17 +424,17 @@
 
         // x1,y1,z1
 
-        assign x1_out_intermediate_a = (x1 * a1) >>> 30; 
+        assign x1_out_intermediate_a = (x1 * a1) >>> 15; 
         assign x1_out_intermediate_b = (y1 * b1) >>> 15;
         assign x1_out_intermediate_c = (z1 * c1) >>> 15;
 
-        assign y1_out_intermediate_a = (x1 * a2) >>> 30; 
+        assign y1_out_intermediate_a = (x1 * a2) >>> 15; 
         assign y1_out_intermediate_b = (y1 * b2) >>> 15;
         assign y1_out_intermediate_c = (z1 * c2) >>> 15;
 
         assign z1_out_intermediate_a = (x1 * a3) >>> 15; 
-        assign z1_out_intermediate_b = (y1 * b3) >>> 30;
-        assign z1_out_intermediate_c = (z1 * c3) >>> 30;
+        assign z1_out_intermediate_b = (y1 * b3) >>> 15;
+        assign z1_out_intermediate_c = (z1 * c3) >>> 15;
 
         assign sum_x1 = x1_out_intermediate_a + x1_out_intermediate_b + x1_out_intermediate_c + translation_x;
         assign sum_y1 = y1_out_intermediate_a + y1_out_intermediate_b + y1_out_intermediate_c + translation_y;
@@ -424,17 +442,17 @@
 
         // x2,y2,z2
 
-        assign x2_out_intermediate_a = (x2 * a1) >>> 30; 
+        assign x2_out_intermediate_a = (x2 * a1) >>> 15; 
         assign x2_out_intermediate_b = (y2 * b1) >>> 15;
         assign x2_out_intermediate_c = (z2 * c1) >>> 15;
 
-        assign y2_out_intermediate_a = (x2 * a2) >>> 30; 
+        assign y2_out_intermediate_a = (x2 * a2) >>> 15; 
         assign y2_out_intermediate_b = (y2 * b2) >>> 15;
         assign y2_out_intermediate_c = (z2 * c2) >>> 15;
 
         assign z2_out_intermediate_a = (x2 * a3) >>> 15; 
-        assign z2_out_intermediate_b = (y2 * b3) >>> 30;
-        assign z2_out_intermediate_c = (z2 * c3) >>> 30;
+        assign z2_out_intermediate_b = (y2 * b3) >>> 15;
+        assign z2_out_intermediate_c = (z2 * c3) >>> 15;
 
         assign sum_x2 = x2_out_intermediate_a + x2_out_intermediate_b + x2_out_intermediate_c + translation_x;
         assign sum_y2 = y2_out_intermediate_a + y2_out_intermediate_b + y2_out_intermediate_c + translation_y;
@@ -442,17 +460,17 @@
 
         // nx, ny, nz
 
-        assign nx_out_intermediate_a = (nx * a1) >>> 30; 
+        assign nx_out_intermediate_a = (nx * a1) >>> 15; 
         assign nx_out_intermediate_b = (ny * b1) >>> 15;
         assign nx_out_intermediate_c = (nz * c1) >>> 15;
 
-        assign ny_out_intermediate_a = (nx * a2) >>> 30; 
+        assign ny_out_intermediate_a = (nx * a2) >>> 15; 
         assign ny_out_intermediate_b = (ny * b2) >>> 15;
         assign ny_out_intermediate_c = (nz * c2) >>> 15;
 
         assign nz_out_intermediate_a = (nx * a3) >>> 15; 
-        assign nz_out_intermediate_b = (ny * b3) >>> 30;
-        assign nz_out_intermediate_c = (nz * c3) >>> 30;
+        assign nz_out_intermediate_b = (ny * b3) >>> 15;
+        assign nz_out_intermediate_c = (nz * c3) >>> 15;
 
         assign sum_nx = nx_out_intermediate_a + nx_out_intermediate_b + nx_out_intermediate_c;
         assign sum_ny = ny_out_intermediate_a + ny_out_intermediate_b + ny_out_intermediate_c;
