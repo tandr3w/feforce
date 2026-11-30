@@ -87,7 +87,7 @@ module rasterizer (
     reg [9:0] depth_d1;
     reg valid_d1;
     reg done_d1;
-    reg [69:0] uow_scaled_d1, vow_scaled_d1;
+    reg [21:0] uow_scaled_d1, vow_scaled_d1;
     wire write_enable_d1;
 
     // 3rd stage of pipeline: output delayed by 2 cycles
@@ -212,7 +212,7 @@ module rasterizer (
 
     wire [15:0] interp_depth; // todo get this from lookup table by doing 1/(1/w), q8.8
     // need to delay uow_scaled and vow_scaled by 1 cycle, and all the ouputs by 2 cycles in total
-    wire signed [85:0] u_scaled, v_scaled;
+    wire signed [37:0] u_scaled, v_scaled;
 
     assign uow_scaled = (uow_sum * t_area_recip) >>> 24;
     assign vow_scaled = (vow_sum * t_area_recip) >>> 24;
@@ -295,6 +295,7 @@ module rasterizer (
 
     assign write_enable_d1 = valid_d1 && (depth_d1 > stored_depth);
 
+    // todo: our depth buffer is only 10 bits so we should make the depth signals smaller as well...
     depthbuffer_ram depth_buffer(
         .clock(clk),
         .rdaddress(curr_y * 17'd320 + curr_x),
