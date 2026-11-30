@@ -7,6 +7,7 @@ OBJS = [
     "assets/cone.obj",
     "assets/donut.obj",
     "assets/monkey.obj",
+    "assets/F14ac2.obj"
 ]
 
 verts = []
