@@ -4,15 +4,15 @@ module render_controller (
 
     // input wire [11:0] rotate, // inputs for rotate and translate
 
-    input wire [11:0] x_rotate;
-    input wire [11:0] y_rotate;
-    input wire [11:0] z_rotate;
+    input wire [11:0] x_rotate,
+    input wire [11:0] y_rotate,
+    input wire [11:0] z_rotate,
 
     input wire [11:0] light_rotate,
     // input wire [15:0] translate,
 
-    input wire [15:0] translate_x;
-    input wire [15:0] translate_z; 
+    input wire [15:0] translate_x,
+    input wire [15:0] translate_z, 
 
     input [1:0] texture_index,
     input [11:0] object_index,
@@ -36,7 +36,10 @@ module render_controller (
     parameter DONE = 3'b101;
 
     reg [2:0] state;
-    reg [11:0] prev_rotate;
+    reg [11:0] prev_rotate_x;
+    reg [11:0] prev_rotate_y;
+    reg [11:0] prev_rotate_z;
+
     reg [11:0] prev_light_rotate;
     // reg [15:0] prev_translate;
 
@@ -147,7 +150,7 @@ module render_controller (
 
         // .translate(translate),
         .x_transform(translate_x),
-        .x_transform(translate_z), 
+        .z_transform(translate_z), 
 
 
         // .rotate(rotate),
@@ -325,12 +328,21 @@ module render_controller (
                     curr_triangle <= object_index == 0 ? 0 : object_ends[object_index - 1][11:0] + 1;
                     clear_addr <= 0;
                     // clear if anything changed from the previous state
-                    if (rotate != prev_rotate || light_rotate != prev_light_rotate || translate != prev_translate || texture_index != prev_texture || object_index != prev_object) begin
+                    if (x_rotate != prev_rotate_x || y_rotate != prev_rotate_y || z_rotate != prev_rotate_z || light_rotate != prev_light_rotate || translate_x != prev_translate_x || translate_z != prev_translate_z || texture_index != prev_texture || object_index != prev_object) begin
                         state <= CLEAR; // loop back
                     end
-                    prev_rotate <= rotate;
+                    // prev_rotate <= rotate;
+
+                    prev_rotate_x <= x_rotate; 
+                    prev_rotate_y <= y_rotate; 
+                    prev_rotate_z <= z_rotate; 
+
                     prev_light_rotate <= light_rotate;
-                    prev_translate <= translate;
+                    // prev_translate <= translate;
+
+                    prev_translate_x <= translate_x;
+                    prev_translate_z <= translate_z; 
+
                     prev_texture <= texture_index;  
                     prev_object <= object_index;
                 end

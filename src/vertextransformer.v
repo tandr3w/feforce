@@ -7,11 +7,11 @@
         input rst,
         input start,
 
-        //input mode, // placeholder for keyboard
+        // input mode, // placeholder for keyboard
         // input signed [15:0] translate, // either -1 or 1
 
-        input signed [15:0] x_transform; 
-        input signed [15:0] z_transform;
+        input signed [15:0] x_transform, 
+        input signed [15:0] z_transform,
 
         //input [13:0] rotate; // temp rotation along the x axis??? 
 
@@ -144,7 +144,7 @@
         always @(*) begin
             case (state)
                 // IDLE: sine_addr = rotation;
-                IDLE: sine_addr = rotatation_x; 
+                IDLE: sine_addr = rotation_x; 
                 LOAD_ANGLES: begin
                     case (angle_step) // add more cases for 3 axis
                         // 3'd0: sine_addr = rotation + 12'd1024;

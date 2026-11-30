@@ -13,7 +13,7 @@
 // modified for use with project 
 
 // rename key with reset
-module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate, light_rotate, light_rotation_mode, translate, texture_index, object_index, is_last_object);
+module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, rotate_z_input, light_rotate, light_rotation_mode, translate_x, translate_z, texture_index, object_index, is_last_object);
     input wire clk;
     //input wire [0:0] KEY;
 
@@ -110,10 +110,15 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate, light_rotate, light_rotat
     // replace with scancode if prob
     always @ (posedge clk) begin
         if (Resetn == 1'b0) begin
-            rotate <= 0;
+            // rotate <= 0;
+            rotate_x_input <= 0;
+            rotate_y_input <= 0;
+            rotate_z_input <= 0;
             light_rotate <= 0;
             light_rotation_mode <= 0;
-            translate <= 0;
+            // translate <= 0;
+            translate_x <= 0; 
+            translate_z <= 0; 
             texture_index <= 0;
             object_index <= 0;
         end
