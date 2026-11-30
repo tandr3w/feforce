@@ -1,5 +1,6 @@
 // Background math theory used is from https://jtsorlinis.github.io/rendering-tutorial/ 
 
+(* multstyle = "logic" *)
 module edge_function (
     input [8:0] ax, bx, px,
     input [7:0] ay, by, py,

@@ -92,8 +92,8 @@
         // intermediate sutff
         
 
-        wire signed [31:0] cos_of_x0_y, cos_of_x1_y, cos_of_x2_y, cos_of_z0_y, cos_of_z1_y, cos_of_z2_y, cos_of_nx_y, cos_of_nz_y, cos_of_lx_y, cos_of_lz_y;
-        wire signed [31:0] sin_of_x0_y, sin_of_x1_y, sin_of_x2_y, sin_of_z0_y, sin_of_z1_y, sin_of_z2_y, sin_of_nx_y, sin_of_nz_y, sin_of_lx_y, sin_of_lz_y;
+        wire signed [31:0] cos_of_lx_y, cos_of_lz_y;
+        wire signed [31:0] sin_of_lx_y, sin_of_lz_y;
 
        
         wire signed [15:0] translation_of_x0, translation_of_y0, translation_of_z0;
@@ -251,19 +251,19 @@
                     // y2_out <= y2;
                     // z2_out <= z2 + 16'd3072;
 
-                    // nx_out <= sum_nx;
-                    // ny_out <= sum_ny; 
-                    // nz_out <= sum_nz;
-                    nx_out <= nx;
-                    ny_out <= ny;
-                    nz_out <= nz;
+                    nx_out <= sum_nx;
+                    ny_out <= sum_ny; 
+                    nz_out <= sum_nz;
+                    // nx_out <= nx;
+                    // ny_out <= ny;
+                    // nz_out <= nz;
 
-                    // light_x_out <= sum_lx;
-                    // light_y_out <= sum_ly;
-                    // light_z_out <= sum_lz;
-                    light_x_out <= LIGHT_X;
-                    light_y_out <= LIGHT_Y;
-                    light_z_out <= LIGHT_Z;
+                    light_x_out <= sum_lx;
+                    light_y_out <= sum_ly;
+                    light_z_out <= sum_lz;
+                    // light_x_out <= LIGHT_X;
+                    // light_y_out <= LIGHT_Y;
+                    // light_z_out <= LIGHT_Z;
                     state <= DONE;// iify
                     
                 end
@@ -320,13 +320,15 @@
         // need intermediates for intermediates
         // better to do a single shift at the end
 
-        // wire signed [31:0] xyz_inner_b1, xyz_inner_b2, xyz_inner_c1, xyz_inner_c2;
+        wire signed [31:0] xyz_inner_b12, xyz_inner_c12; // xyz_inner_b2, xyz_inner_c2;
 
-        // assign xyz_inner_b1 = cosine_angle_z * sine_angle_y; // do a shift later
+        assign xyz_inner_b12 = sine_angle_y * sine_angle_x; // do a shift later
         // assign xyz_inner_b2 = sine_angle_z * sine_angle_y; 
-        // assign xyz_inner_c1 = cosine_angle_z * sine_angle_y; 
+        assign xyz_inner_c12 = sine_angle_y * cosine_angle_x; 
         // assign xyz_inner_c2 = sine_angle_z * sine_angle_y;
 
+
+        // cut down on multiplication(do it in multiple cycles)
         wire signed [47:0] xyz_angles_b1, xyz_angles_b2, xyz_angles_c1, xyz_angles_c2;  
 
         wire signed [31:0] xz_angles_b1, xz_angles_b2, xz_angles_c1, xz_angles_c2; 
@@ -349,14 +351,17 @@
         wire signed [47:0] ny_out_intermediate_a, ny_out_intermediate_b, ny_out_intermediate_c;
         wire signed [47:0] nz_out_intermediate_a, nz_out_intermediate_b, nz_out_intermediate_c;
 
-        assign xyz_angles_b1 = (cosine_angle_z * sine_angle_y * sine_angle_x) >>> 30;
+
+
+
+        assign xyz_angles_b1 = (cosine_angle_z * xyz_inner_b12) >>> 30; // precompute some values once
         assign xz_angles_b1 = (sine_angle_z * cosine_angle_x) >>> 15;
-        assign xyz_angles_b2 = (sine_angle_z * sine_angle_y * sine_angle_x) >>> 30;
+        assign xyz_angles_b2 = (sine_angle_z * xyz_inner_b12) >>> 30;
         assign xz_angles_b2 = (cosine_angle_z * cosine_angle_x) >>> 15;
 
-        assign xyz_angles_c1 = (cosine_angle_z * sine_angle_y * cosine_angle_x) >>> 30;
+        assign xyz_angles_c1 = (cosine_angle_z * xyz_inner_c12) >>> 30;
         assign xz_angles_c1 = (sine_angle_z * sine_angle_x) >>> 15; 
-        assign xyz_angles_c2 = (sine_angle_z * sine_angle_y * cosine_angle_x) >>> 30;
+        assign xyz_angles_c2 = (sine_angle_z * xyz_inner_c12) >>> 30;
         assign xz_angles_c2 = (cosine_angle_z * sine_angle_x) >>> 15;
 
         // letter means columns
@@ -375,7 +380,7 @@
         // vector matrix multiplication
         // 1.15 * 8.8 means position bit is at 23, so shift right to 15 to get our 8.8 back
         
-        assign x0_out_intermediate_a = (x0 * a1) >>> 30; 
+        assign x0_out_intermediate_a = (x0 * a1) >>> 30;
         assign x0_out_intermediate_b = (y0 * b1) >>> 15;
         assign x0_out_intermediate_c = (z0 * c1) >>> 15;
 
