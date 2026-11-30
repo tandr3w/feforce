@@ -24,6 +24,7 @@
 
 
         input [11:0] light_rotate,
+        input [11:0] light_rotate_x,
 
 
         input signed [15:0] x0, y0, z0, // fixed point 8.8
@@ -44,7 +45,7 @@
 
 
         reg [1:0] state;
-        reg [2:0] angle_step; // loading stuff
+        reg [3:0] angle_step; // loading stuff
         //parameter [15:0] rotation = 16'b0000001010000000; // rotation amt(smth) in 10.6 *fix change to binary angle map
         // parameter [11:0] rotation = 12'b000101110010;
         // wire [11:0] rotation;
@@ -88,12 +89,15 @@
         reg signed [15:0] sine_angle_z; // need to discuss on width stuff 1.15
         reg signed [15:0] cosine_angle_z;
         reg signed [15:0] light_sine_angle, light_cosine_angle;
+        reg signed [15:0] light_sine_angle_x, light_cosine_angle_x;
 
         // intermediate sutff
         
 
-        wire signed [31:0] cos_of_lx_y, cos_of_lz_y;
-        wire signed [31:0] sin_of_lx_y, sin_of_lz_y;
+        wire signed [31:0] light_a1, light_a3, light_b1, light_b2, light_b3, light_c1, light_c2, light_c3;
+        wire signed [47:0] lx_out_intermediate_a, lx_out_intermediate_b, lx_out_intermediate_c;
+        wire signed [47:0] ly_out_intermediate_b, ly_out_intermediate_c;
+        wire signed [47:0] lz_out_intermediate_a, lz_out_intermediate_b, lz_out_intermediate_c;
 
        
         wire signed [15:0] translation_of_x0, translation_of_y0, translation_of_z0;
@@ -154,14 +158,16 @@
                         // 3'd2: sine_addr = light_rotate + 12'd1024;
                         // 3'd3: sine_addr = rotation;
                         // default: sine_addr = rotation;
-                        3'd0: sine_addr = rotation_x + 12'd1024;
-                        3'd1: sine_addr = light_rotate;
-                        3'd2: sine_addr = light_rotate + 12'd1024;
-                        3'd3: sine_addr = rotation_y;
-                        3'd4: sine_addr = rotation_y + 12'd1024;
-                        3'd5: sine_addr = rotation_z;
-                        3'd6: sine_addr = rotation_z + 12'd1024;
-                        3'd7: sine_addr = rotation_x;
+                        4'd0: sine_addr = rotation_x + 12'd1024;
+                        4'd1: sine_addr = light_rotate;
+                        4'd2: sine_addr = light_rotate + 12'd1024;
+                        4'd3: sine_addr = rotation_y;
+                        4'd4: sine_addr = rotation_y + 12'd1024;
+                        4'd5: sine_addr = rotation_z;
+                        4'd6: sine_addr = rotation_z + 12'd1024;
+                        4'd7: sine_addr = light_rotate_x;
+                        4'd8: sine_addr = light_rotate_x + 12'd1024;
+                        4'd9: sine_addr = rotation_x;
                         default: sine_addr = rotation_x;
                     endcase
                 end
@@ -212,16 +218,18 @@
                         // 3'd1: cosine_angle <= sine_data;
                         // 3'd2: light_sine_angle <= sine_data;
                         // 3'd3: light_cosine_angle <= sine_data;
-                        3'd0: sine_angle_x <= sine_data;
-                        3'd1: cosine_angle_x <= sine_data;
-                        3'd2: light_sine_angle <= sine_data;// set this to y or smth
-                        3'd3: light_cosine_angle <= sine_data;
-                        3'd4: sine_angle_y <= sine_data;
-                        3'd5: cosine_angle_y <= sine_data;
-                        3'd6: sine_angle_z <= sine_data;
-                        3'd7: cosine_angle_z <= sine_data; 
+                        4'd0: sine_angle_x <= sine_data;
+                        4'd1: cosine_angle_x <= sine_data;
+                        4'd2: light_sine_angle <= sine_data;// set this to y or smth
+                        4'd3: light_cosine_angle <= sine_data;
+                        4'd4: sine_angle_y <= sine_data;
+                        4'd5: cosine_angle_y <= sine_data;
+                        4'd6: sine_angle_z <= sine_data;
+                        4'd7: cosine_angle_z <= sine_data;
+                        4'd8: light_sine_angle_x <= sine_data;
+                        4'd9: light_cosine_angle_x <= sine_data;
                     endcase
-                    if (angle_step == 7)
+                    if (angle_step == 9)
                         state <= COMPUTE;
                     else
                         angle_step <= angle_step + 1'b1;
@@ -515,14 +523,31 @@
 
 
         // rotate the light vector in the same way as the normal
-        assign cos_of_lx_y = light_cosine_angle * LIGHT_X >>> 15;
-        assign sin_of_lz_y = light_sine_angle * LIGHT_Z >>> 15;
-        assign sum_lx = cos_of_lx_y + sin_of_lz_y;
+        assign light_a1 = light_cosine_angle;
+        // light has no z axis rotation so we dont need a2
+        assign light_a3 = -light_sine_angle;
 
-        assign sum_ly = LIGHT_Y;
+        assign light_b1 = (light_sine_angle * light_sine_angle_x) >>> 15;
+        assign light_b2 = light_cosine_angle_x;
+        assign light_b3 = (light_cosine_angle * light_sine_angle_x);
 
-        assign cos_of_lz_y = light_cosine_angle * LIGHT_Z >>> 15;
-        assign sin_of_lx_y = light_sine_angle * LIGHT_X >>> 15;
-        assign sum_lz = (-sin_of_lx_y) + cos_of_lz_y;
+        assign light_c1 = (light_sine_angle * light_cosine_angle_x) >>> 15;
+        assign light_c2 = -light_sine_angle_x;
+        assign light_c3 = (light_cosine_angle * light_cosine_angle_x);
+
+        assign lx_out_intermediate_a = (LIGHT_X * light_a1) >>> 15;
+        assign lx_out_intermediate_b = (LIGHT_Y * light_b1) >>> 15;
+        assign lx_out_intermediate_c = (LIGHT_Z * light_c1) >>> 15;
+
+        assign ly_out_intermediate_b = (LIGHT_Y * light_b2) >>> 15;
+        assign ly_out_intermediate_c = (LIGHT_Z * light_c2) >>> 15;
+
+        assign lz_out_intermediate_a = (LIGHT_X * light_a3) >>> 15;
+        assign lz_out_intermediate_b = (LIGHT_Y * light_b3) >>> 30;
+        assign lz_out_intermediate_c = (LIGHT_Z * light_c3) >>> 30;
+
+        assign sum_lx = lx_out_intermediate_a + lx_out_intermediate_b + lx_out_intermediate_c;
+        assign sum_ly = ly_out_intermediate_b + ly_out_intermediate_c;
+        assign sum_lz = lz_out_intermediate_a + lz_out_intermediate_b + lz_out_intermediate_c;
 
     endmodule

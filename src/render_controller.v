@@ -9,6 +9,7 @@ module render_controller (
     input wire [11:0] z_rotate,
 
     input wire [11:0] light_rotate,
+    input wire [11:0] light_rotate_x,
     // input wire [15:0] translate,
 
     input wire [15:0] translate_x,
@@ -42,6 +43,7 @@ module render_controller (
     reg [11:0] prev_rotate_z;
 
     reg [11:0] prev_light_rotate;
+    reg [11:0] prev_light_rotate_x;
     // reg [15:0] prev_translate;
 
     reg [15:0] prev_translate_x; 
@@ -162,6 +164,7 @@ module render_controller (
         .rotate_z(z_rotate),
 
         .light_rotate(light_rotate),
+        .light_rotate_x(light_rotate_x),
 
         .x0(x0), .y0(y0), .z0(z0),
         .x1(x1), .y1(y1), .z1(z1),
@@ -331,7 +334,7 @@ module render_controller (
                     curr_triangle <= object_index == 0 ? 0 : object_ends[object_index - 1][11:0] + 1;
                     clear_addr <= 0;
                     // clear if anything changed from the previous state
-                    if (x_rotate != prev_rotate_x || y_rotate != prev_rotate_y || z_rotate != prev_rotate_z || light_rotate != prev_light_rotate || translate_x != prev_translate_x || translate_y != prev_translate_y || translate_z != prev_translate_z || texture_index != prev_texture || object_index != prev_object) begin
+                    if (x_rotate != prev_rotate_x || y_rotate != prev_rotate_y || z_rotate != prev_rotate_z || light_rotate != prev_light_rotate || light_rotate_x != prev_light_rotate_x || translate_x != prev_translate_x || translate_y != prev_translate_y || translate_z != prev_translate_z || texture_index != prev_texture || object_index != prev_object) begin
                         state <= CLEAR; // loop back
                     end
                     // prev_rotate <= rotate;
@@ -340,6 +343,7 @@ module render_controller (
                     prev_rotate_y <= y_rotate; 
                     prev_rotate_z <= z_rotate; 
                     prev_light_rotate <= light_rotate;
+                    prev_light_rotate_x <= light_rotate_x;
                     // prev_translate <= translate;
                     prev_translate_x <= translate_x;
                     prev_translate_y <= translate_y;

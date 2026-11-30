@@ -77,6 +77,7 @@ module top(
     wire [11:0] rotate_sig_z;
 
     wire [11:0] light_rotate_sig;
+    wire [11:0] light_rotate_sig_x;
     wire light_rotation_mode;
     wire signed [15:0] translate_sig_x;
     wire signed [15:0] translate_sig_y;
@@ -103,6 +104,7 @@ module top(
         .rotate_z_input(rotate_sig_z),
 
         .light_rotate(light_rotate_sig),
+        .light_rotate_x(light_rotate_sig_x),
         .light_rotation_mode(light_rotation_mode),
         // .translate(translate_sig),
 
@@ -160,6 +162,7 @@ module top(
         .z_rotate(rotate_sig_z),
 
         .light_rotate(light_rotate_sig),
+        .light_rotate_x(light_rotate_sig_x),
         // .translate(translate_sig),
 
         .translate_x(translate_sig_x),
