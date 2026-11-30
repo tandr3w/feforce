@@ -54,6 +54,8 @@ module testbench ();
         rst <= 0;
         rotate_y_input <= 12'b000101110010; 
 
+        light_rotate <= 0;
+
         // load a triangle
 
 
@@ -141,9 +143,9 @@ module testbench ();
         // .rotate(rotate),
         // .translate(translate),
         
-        .rotate_x(x_rotate),
-        .rotate_y(y_rotate),
-        .rotate_z(z_rotate),
+        .rotate_x(rotate_x_input),
+        .rotate_y(rotate_y_input),
+        .rotate_z(rotate_z_input),
 
 
         .x_transform(transform_sig_x),

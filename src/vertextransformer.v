@@ -98,8 +98,8 @@
         wire signed [15:0] translation_of_x1, translation_of_y1, translation_of_z1;
         wire signed [15:0] translation_of_x2, translation_of_y2, translation_of_z2;
         wire signed [15:0] translation_of_nx, translation_of_ny, translation_of_nz;
-        wire signed [15:0] sum_x0, sum_x1, sum_x2, sum_nx, sum_y0, sum_y1, sum_y2, sum_ny, sum_z0, sum_z1, sum_z2, sum_nz; 
-        wire signed [15:0] sum_lx, sum_ly, sum_lz;
+        wire signed [47:0] sum_x0, sum_x1, sum_x2, sum_nx, sum_y0, sum_y1, sum_y2, sum_ny, sum_z0, sum_z1, sum_z2, sum_nz; 
+        wire signed [47:0] sum_lx, sum_ly, sum_lz;
 
         // default light direction is directly towards the object from the front
         parameter signed [15:0] LIGHT_X = 0;
@@ -334,9 +334,21 @@
         wire signed [31:0] a1, a2, a3, b1, b2, b3, c1, c2, c3;
 
 
-        wire signed [31:0] x0_out_intermediate_a, x0_out_intermediate_b, x0_out_intermediate_c;
-        wire signed [31:0] y0_out_intermediate_a, y0_out_intermediate_b, y0_out_intermediate_c;
-        wire signed [31:0] z0_out_intermediate_a, z0_out_intermediate_b, z0_out_intermediate_c;
+        wire signed [47:0] x0_out_intermediate_a, x0_out_intermediate_b, x0_out_intermediate_c;
+        wire signed [47:0] y0_out_intermediate_a, y0_out_intermediate_b, y0_out_intermediate_c;
+        wire signed [47:0] z0_out_intermediate_a, z0_out_intermediate_b, z0_out_intermediate_c;
+
+        wire signed [47:0] x1_out_intermediate_a, x1_out_intermediate_b, x1_out_intermediate_c;
+        wire signed [47:0] y1_out_intermediate_a, y1_out_intermediate_b, y1_out_intermediate_c;
+        wire signed [47:0] z1_out_intermediate_a, z1_out_intermediate_b, z1_out_intermediate_c;
+
+        wire signed [47:0] x2_out_intermediate_a, x2_out_intermediate_b, x2_out_intermediate_c;
+        wire signed [47:0] y2_out_intermediate_a, y2_out_intermediate_b, y2_out_intermediate_c;
+        wire signed [47:0] z2_out_intermediate_a, z2_out_intermediate_b, z2_out_intermediate_c;
+
+        wire signed [47:0] nx_out_intermediate_a, nx_out_intermediate_b, nx_out_intermediate_c;
+        wire signed [47:0] ny_out_intermediate_a, ny_out_intermediate_b, ny_out_intermediate_c;
+        wire signed [47:0] nz_out_intermediate_a, nz_out_intermediate_b, nz_out_intermediate_c;
 
         assign xyz_angles_b1 = (cosine_angle_z * sine_angle_y * sine_angle_x) >>> 30;
         assign xz_angles_b1 = (sine_angle_z * cosine_angle_x) >>> 15;
@@ -499,14 +511,14 @@
 
 
         // rotate the light vector in the same way as the normal
-        assign cos_of_lx = light_cosine_angle * LIGHT_X >>> 15;
-        assign sin_of_lz = light_sine_angle * LIGHT_Z >>> 15;
-        assign sum_lx = cos_of_lx + sin_of_lz;
+        assign cos_of_lx_y = light_cosine_angle * LIGHT_X >>> 15;
+        assign sin_of_lz_y = light_sine_angle * LIGHT_Z >>> 15;
+        assign sum_lx = cos_of_lx_y + sin_of_lz_y;
 
         assign sum_ly = LIGHT_Y;
 
-        assign cos_of_lz = light_cosine_angle * LIGHT_Z >>> 15;
-        assign sin_of_lx = light_sine_angle * LIGHT_X >>> 15;
-        assign sum_lz = (-sin_of_lx) + cos_of_lz;
+        assign cos_of_lz_y = light_cosine_angle * LIGHT_Z >>> 15;
+        assign sin_of_lx_y = light_sine_angle * LIGHT_X >>> 15;
+        assign sum_lz = (-sin_of_lx_y) + cos_of_lz_y;
 
     endmodule
