@@ -56,12 +56,6 @@ module render_controller (
 
     reg [11:0] curr_triangle;
 
-    // reg [12:0] object_ends [0:4095];
-    // initial begin // store the triangle number that each object ends at
-    //     $readmemh("object_ends.hex", object_ends);
-    // end
-
-
     reg [12:0] object_ends [0:5];
     initial begin // store the triangle number that each object ends at
         `ifdef DESIM
