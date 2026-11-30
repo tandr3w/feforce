@@ -141,7 +141,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
             end
 
             else if (Serial[8:1] == 8'h43) begin // I: rotate x axis forward
-                rotate_x_input <= rotate_x_input + (16'd1 << 4);
+                rotate_x_input <= rotate_x_input - (16'd1 << 4);
             end
             else if (Serial[8:1] == 8'h42) begin // K: rotate x axis backwards
                 rotate_x_input <= rotate_x_input + (16'd1 << 4);
