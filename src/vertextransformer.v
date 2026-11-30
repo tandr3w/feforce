@@ -300,18 +300,31 @@
         // make sure all intermediates have enough width 
         // defining the matrix here
         
-        wire signed [47:0] xyz_angles_b1, xyz_angles_b2, xyz_angles_c1, xyz_angles_c2;   
+        wire signed [47:0] xyz_angles_b1, xyz_angles_b2, xyz_angles_c1, xyz_angles_c2;  
+
+        // need intermediates for intermediates
+        // better to do a single shift at the end
+        
+
+        wire signed [31:0] xyz_inner_b1, xyz_inner_b2, xyz_inner_c1, xyz_inner_c2;
+
+        assign xyz_inner_b1 = cosine_angle_z * sine_angle_y; // do a shift later
+        assign xyz_inner_b2 = sine_angle_z * sine_angle_y; 
+        assign xyz_inner_c1 = cosine_angle_z * sine_angle_y; 
+        assign xyz_inner_c2 = sine_angle_z * sine_angle_y;
+
+
         wire signed [31:0] xz_angles_b1, xz_angles_b2, xz_angles_c1, xz_angles_c2; 
         wire signed [31:0] a1, a2, a3, b1, b2, b3, c1, c2, c3;
 
-        assign xyz_angles_b1 = cosine_angle_z * sine_angle_y * sine_angle_x >>> 30;
+        assign xyz_angles_b1 = xyz_inner_b1 * sine_angle_x >>> 30;
         assign xz_angles_b1 = sine_angle_z * cosine_angle_x >>> 15;
-        assign xyz_angles_b2 = sine_angle_z * sine_angle_y * sine_angle_x >>> 30;
+        assign xyz_angles_b2 = xyz_inner_b2 * sine_angle_x >>> 30;
         assign xz_angles_b2 = cosine_angle_z * cosine_angle_x >>> 15;
 
-        assign xyz_angles_c1 = cosine_angle_z * sine_angle_y * cosine_angle_x >>> 30;
+        assign xyz_angles_c1 = xyz_inner_c1 * cosine_angle_x >>> 30;
         assign xz_angles_c1 = sine_angle_z * sine_angle_x >>> 15; 
-        assign xyz_angles_c2 = sine_angle_z * sine_angle_y * cosine_angle_x >>> 30;
+        assign xyz_angles_c2 = xyz_inner_c2 * cosine_angle_x >>> 30;
         assign xz_angles_c2 = cosine_angle_z * sine_angle_x >>> 15;
 
         // letter means columns
@@ -324,7 +337,7 @@
         assign b3 = cosine_angle_y * sine_angle_x >>> 15;
 
         assign c1 = xyz_angles_c1 + xz_angles_c1;
-        assign c2 = xyz_angles_c2 + xz_angles_c2; 
+        assign c2 = xyz_angles_c2 - xz_angles_c2; 
         assign c3 = cosine_angle_y * cosine_angle_x >>> 15; 
 
         // vector matrix multiplication

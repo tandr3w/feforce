@@ -336,13 +336,10 @@ module render_controller (
                     prev_rotate_x <= x_rotate; 
                     prev_rotate_y <= y_rotate; 
                     prev_rotate_z <= z_rotate; 
-
                     prev_light_rotate <= light_rotate;
                     // prev_translate <= translate;
-
                     prev_translate_x <= translate_x;
                     prev_translate_z <= translate_z; 
-
                     prev_texture <= texture_index;  
                     prev_object <= object_index;
                 end
