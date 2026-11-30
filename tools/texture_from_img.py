@@ -6,7 +6,7 @@ img0 = img0.resize((64, 64))
 img1 = Image.open("assets/bricks.jpg").convert("RGB")
 img1 = img1.resize((64, 64))
 
-img2 = Image.open("assets/AB5C1974468706573D797538C7DAA3D6_0.png").convert("RGB")
+img2 = Image.open("assets/jet.jpg").convert("RGB")
 img2 = img2.resize((64, 64))
 
 img3 = Image.open("assets/crystals.jpg").convert("RGB")
@@ -15,7 +15,7 @@ img3 = img3.resize((64, 64))
 images = [img0, img1, img2, img3]
 
 out = """WIDTH=16;
-DEPTH=4096;
+DEPTH=16384;
 ADDRESS_RADIX=UNS;
 DATA_RADIX=HEX;
 CONTENT BEGIN

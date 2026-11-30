@@ -1,6 +1,5 @@
 // Background math theory used is from https://jtsorlinis.github.io/rendering-tutorial/ 
 
-(* multstyle = "logic" *)
 module edge_function (
     input [8:0] ax, bx, px,
     input [7:0] ay, by, py,
@@ -54,7 +53,7 @@ module rasterizer (
     parameter DIVIDER_CYCLES = 8; // number of cycles it takes to go from divider input to output (configured in ip)
 
     // default ambient light applied to every pixel, to avoid pixels being completely black
-    parameter [15:0] LIGHT_AMBIENT = 2000;
+    parameter [15:0] LIGHT_AMBIENT = 4000;
 
     reg [2:0] divider_counter; // counts how many cycles the divider has been running for
 

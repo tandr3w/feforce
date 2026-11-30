@@ -126,7 +126,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
             texture_index <= 0;
             object_index <= 0;
         end
-        if (ps2_rec) begin
+        else if (ps2_rec) begin
             // use Serial[8:1] instead of scancode to avoid the reg delay making it 1 late
             if (Serial[8:1] == 8'h34) begin // G: toggle between rotating object and light
                 light_rotation_mode <= ~light_rotation_mode;

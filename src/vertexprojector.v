@@ -9,7 +9,6 @@
 // );
 // endmodule
 
-(* multstyle = "logic" *)
 module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based off depth
 
     // output 4 points, x,y,z,w
