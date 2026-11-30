@@ -13,7 +13,7 @@
 // modified for use with project 
 
 // rename key with reset
-module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, rotate_z_input, light_rotate, light_rotation_mode, translate_x, translate_z, texture_index, object_index, is_last_object);
+module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, rotate_z_input, light_rotate, light_rotation_mode, translate_x, translate_y, translate_z, texture_index, object_index, is_last_object);
     input wire clk;
     //input wire [0:0] KEY;
 
@@ -28,6 +28,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
     output reg [11:0] light_rotate;
     output reg light_rotation_mode;
     output reg signed [15:0] translate_x; 
+    output reg signed [15:0] translate_y;
     output reg signed [15:0] translate_z;
 
 
@@ -118,6 +119,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
             light_rotation_mode <= 0;
             // translate <= 0;
             translate_x <= 0; 
+            translate_y <= 0;
             translate_z <= 16'd3072; 
             texture_index <= 0;
             object_index <= 0;
@@ -152,23 +154,25 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
                 rotate_z_input <= rotate_z_input + (16'd1 << 4);
             end
 
-            // else if (Serial[8:1] == 8'h44) begin // D: rotate z axis(screen) right
-            //     rotate_z_input <= rotate_z_input + (16'd1 << 4);
-            // end
-
-
-            else if (Serial[8:1] == 8'h1C) begin // D: move right
+            else if (Serial[8:1] == 8'h23) begin // D: move right
                 translate_x <= translate_x + (16'd1 << 4);
             end
-            else if (Serial[8:1] == 8'h23) begin // A: move left
+            else if (Serial[8:1] == 8'h1C) begin // A: move left
                 translate_x <= translate_x - (16'd1 << 4);
             end
+            else if (Serial[8:1] == 8'h1D) begin // W: move up
+                translate_y <= translate_y + (16'd1 << 4);
+            end
 
-            else if (Serial[8:1] == 8'h1D) begin // W: move away
+            else if (Serial[8:1] == 8'h1B) begin // S: move down
+                translate_y <= translate_y - (16'd1 << 4);
+            end
+
+            else if (Serial[8:1] == 8'h15) begin // Q: move away
                 translate_z <= translate_z + (16'd1 << 4);
             end
 
-            else if (Serial[8:1] == 8'h1B) begin // S: move towards
+            else if (Serial[8:1] == 8'h24) begin // E: move towards
                 translate_z <= translate_z - (16'd1 << 4);
             end
 

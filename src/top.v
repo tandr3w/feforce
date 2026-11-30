@@ -79,6 +79,7 @@ module top(
     wire [11:0] light_rotate_sig;
     wire light_rotation_mode;
     wire signed [15:0] translate_sig_x;
+    wire signed [15:0] translate_sig_y;
     wire signed [15:0] translate_sig_z;
     // was a bit confused so i just copied and pasted into here from render controller
 
@@ -106,6 +107,7 @@ module top(
         // .translate(translate_sig),
 
         .translate_x(translate_sig_x),
+        .translate_y(translate_sig_y),
         .translate_z(translate_sig_z),
 
         .texture_index(texture_index),
@@ -161,6 +163,7 @@ module top(
         // .translate(translate_sig),
 
         .translate_x(translate_sig_x),
+        .translate_y(translate_sig_y),
         .translate_z(translate_sig_z),
 
 

@@ -11,6 +11,7 @@
         // input signed [15:0] translate, // either -1 or 1
 
         input signed [15:0] x_transform, 
+        input signed [15:0] y_transform, 
         input signed [15:0] z_transform,
 
         //input [13:0] rotate; // temp rotation along the x axis??? 
@@ -57,12 +58,13 @@
 
         // parameter signed [15:0] translation_x = 16'b0000000001000000; // translation amt(arbitary) fixed point 8.8
         wire signed [15:0] translation_x;
+        wire signed [15:0] translation_y;
         wire signed [15:0] translation_z;
 
         assign translation_x = x_transform;
+        assign translation_y = y_transform;
         assign translation_z = z_transform; 
 
-        parameter signed [15:0] translation_y = 16'b0000000000000000; // translation amt
         // parameter signed [15:0] translation_z = 16'b0000000000000000; // translation amt
         parameter IDLE = 2'b00;
         parameter LOAD_ANGLES = 2'b01;
@@ -188,9 +190,6 @@
                 is_done <= 1'b0;
                 state <= IDLE; 
                 angle_step <= 0;
-
-
-
 
             end
             else begin 
@@ -389,7 +388,7 @@
         assign z0_out_intermediate_c = (z0 * c3) >>> 30;
 
         assign sum_x0 = x0_out_intermediate_a + x0_out_intermediate_b + x0_out_intermediate_c + translation_x;
-        assign sum_y0 = y0_out_intermediate_a + y0_out_intermediate_b + y0_out_intermediate_c;
+        assign sum_y0 = y0_out_intermediate_a + y0_out_intermediate_b + y0_out_intermediate_c + translation_y;
         assign sum_z0 = z0_out_intermediate_a + z0_out_intermediate_b + z0_out_intermediate_c + translation_z;
 
         // x1,y1,z1
@@ -407,7 +406,7 @@
         assign z1_out_intermediate_c = (z1 * c3) >>> 30;
 
         assign sum_x1 = x1_out_intermediate_a + x1_out_intermediate_b + x1_out_intermediate_c + translation_x;
-        assign sum_y1 = y1_out_intermediate_a + y1_out_intermediate_b + y1_out_intermediate_c;
+        assign sum_y1 = y1_out_intermediate_a + y1_out_intermediate_b + y1_out_intermediate_c + translation_y;
         assign sum_z1 = z1_out_intermediate_a + z1_out_intermediate_b + z1_out_intermediate_c + translation_z;
 
         // x2,y2,z2
@@ -425,7 +424,7 @@
         assign z2_out_intermediate_c = (z2 * c3) >>> 30;
 
         assign sum_x2 = x2_out_intermediate_a + x2_out_intermediate_b + x2_out_intermediate_c + translation_x;
-        assign sum_y2 = y2_out_intermediate_a + y2_out_intermediate_b + y2_out_intermediate_c;
+        assign sum_y2 = y2_out_intermediate_a + y2_out_intermediate_b + y2_out_intermediate_c + translation_y;
         assign sum_z2 = z2_out_intermediate_a + z2_out_intermediate_b + z2_out_intermediate_c + translation_z;
 
         // nx, ny, nz

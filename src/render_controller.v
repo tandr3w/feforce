@@ -12,6 +12,7 @@ module render_controller (
     // input wire [15:0] translate,
 
     input wire [15:0] translate_x,
+    input wire [15:0] translate_y,
     input wire [15:0] translate_z, 
 
     input [1:0] texture_index,
@@ -44,6 +45,7 @@ module render_controller (
     // reg [15:0] prev_translate;
 
     reg [15:0] prev_translate_x; 
+    reg [15:0] prev_translate_y; 
     reg [15:0] prev_translate_z;  
 
 
@@ -150,6 +152,7 @@ module render_controller (
 
         // .translate(translate),
         .x_transform(translate_x),
+        .y_transform(translate_y),
         .z_transform(translate_z), 
 
 
@@ -328,7 +331,7 @@ module render_controller (
                     curr_triangle <= object_index == 0 ? 0 : object_ends[object_index - 1][11:0] + 1;
                     clear_addr <= 0;
                     // clear if anything changed from the previous state
-                    if (x_rotate != prev_rotate_x || y_rotate != prev_rotate_y || z_rotate != prev_rotate_z || light_rotate != prev_light_rotate || translate_x != prev_translate_x || translate_z != prev_translate_z || texture_index != prev_texture || object_index != prev_object) begin
+                    if (x_rotate != prev_rotate_x || y_rotate != prev_rotate_y || z_rotate != prev_rotate_z || light_rotate != prev_light_rotate || translate_x != prev_translate_x || translate_y != prev_translate_y || translate_z != prev_translate_z || texture_index != prev_texture || object_index != prev_object) begin
                         state <= CLEAR; // loop back
                     end
                     // prev_rotate <= rotate;
@@ -339,6 +342,7 @@ module render_controller (
                     prev_light_rotate <= light_rotate;
                     // prev_translate <= translate;
                     prev_translate_x <= translate_x;
+                    prev_translate_y <= translate_y;
                     prev_translate_z <= translate_z; 
                     prev_texture <= texture_index;  
                     prev_object <= object_index;
