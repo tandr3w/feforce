@@ -7,8 +7,21 @@ module testbench ();
 	reg rst = 0;
     reg start = 0; 
 
-    reg signed [1:0] translate;
-    reg rotate;
+    // reg signed [1:0] translate;
+    // reg rotate;
+
+
+    reg [11:0] rotate_x_input;
+    reg [11:0] rotate_y_input;
+    reg [11:0] rotate_z_input; 
+
+
+    reg [15:0] transform_sig_x; 
+    reg [15:0] transform_sig_z;  
+
+    reg [11:0] light_rotate;
+
+
     // 2 sets of coords
     reg signed [15:0] x0_in, y0_in, z0_in; 
     reg signed [15:0] x1_in, y1_in, z1_in; 
@@ -26,12 +39,22 @@ module testbench ();
     initial begin 
         #20;
         rst <= 1;
-        rotate <= 0;
-        translate <= 2'b0;
+        // rotate <= 0;
+        // translate <= 2'b0;
+
+
+        rotate_x_input <= 0; 
+        rotate_y_input <= 0;
+        rotate_z_input <= 0; 
+
+        transform_sig_x <= 0; 
+        transform_sig_z <= 0; 
 
         #30;
         rst <= 0;
-        rotate <= 1; 
+        rotate_y_input <= 12'b000101110010; 
+
+        light_rotate <= 0;
 
         // load a triangle
 
@@ -64,12 +87,12 @@ module testbench ();
         start <= 1'b0;
 
         #90;
-        rotate <= 0; 
+        rotate_y_input <= 0; 
 
         #100; 
         // do another test(translation)
-        translate <= 2'b01;
-        rotate <= 1'b1; 
+        // translate <= 2'b01;
+        // rotate <= 0; 
 
 
 
@@ -103,8 +126,8 @@ module testbench ();
         start <= 0; 
 
         #200;
-        translate <= 2'b00;
-        rotate <= 0; 
+        // translate <= 2'b00;
+        rotate_y_input <= 0; 
 
 
     end
@@ -117,8 +140,18 @@ module testbench ();
         .clk(clk),
         .start(start),
         .rst(rst),
-        .rotate(rotate),
-        .translate(translate),
+        // .rotate(rotate),
+        // .translate(translate),
+        
+        .rotate_x(rotate_x_input),
+        .rotate_y(rotate_y_input),
+        .rotate_z(rotate_z_input),
+
+
+        .x_transform(transform_sig_x),
+        .z_transform(transform_sig_z), 
+
+        .light_rotate(light_rotate),
 
         .x0(x0_in),
         .y0(y0_in),
