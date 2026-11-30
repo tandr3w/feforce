@@ -13,16 +13,24 @@
 // modified for use with project 
 
 // rename key with reset
-module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate, light_rotate, light_rotation_mode, translate, texture_index, object_index, is_last_object);
+module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, rotate_z_input, light_rotate, light_rotation_mode, translate_x, translate_z, texture_index, object_index, is_last_object);
     input wire clk;
     //input wire [0:0] KEY;
 
     input wire reset;
     inout wire PS2_CLK, PS2_DAT;
-    output reg [11:0] rotate;
+    // output reg [11:0] rotate;
+
+    output reg [11:0] rotate_x_input; 
+    output reg [11:0] rotate_y_input; 
+    output reg [11:0] rotate_z_input; 
+
     output reg [11:0] light_rotate;
     output reg light_rotation_mode;
-    output reg signed [15:0] translate; 
+    output reg signed [15:0] translate_x; 
+    output reg signed [15:0] translate_z;
+
+
     output reg [1:0] texture_index;
     output reg [11:0] object_index;
     input wire is_last_object;
@@ -102,10 +110,15 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate, light_rotate, light_rotat
     // replace with scancode if prob
     always @ (posedge clk) begin
         if (Resetn == 1'b0) begin
-            rotate <= 0;
+            // rotate <= 0;
+            rotate_x_input <= 0;
+            rotate_y_input <= 0;
+            rotate_z_input <= 0;
             light_rotate <= 0;
             light_rotation_mode <= 0;
-            translate <= 0;
+            // translate <= 0;
+            translate_x <= 0; 
+            translate_z <= 0; 
             texture_index <= 0;
             object_index <= 0;
         end
@@ -118,20 +131,47 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate, light_rotate, light_rotat
                 if (light_rotation_mode)
                     light_rotate <= light_rotate - 12'd128;
                 else
-                    rotate <= rotate - 12'd16;
+                    rotate_y_input <= rotate_y_input - 12'd16;
             end
             else if (Serial[8:1] == 8'h4B) begin // L: rotate right
                 if (light_rotation_mode)
                     light_rotate <= light_rotate + 12'd128;
                 else
-                    rotate <= rotate + 12'd16;
+                    rotate_y_input <= rotate_y_input + 12'd16;
             end
+
+            else if (Serial[8:1] == 8'h43) begin // I: rotate x axis forward
+                rotate_x_input <= rotate_x_input + (16'd1 << 4);
+            end
+            else if (Serial[8:1] == 8'h42) begin // K: rotate x axis backwards
+                rotate_x_input <= rotate_x_input + (16'd1 << 4);
+            end
+
+            
+            else if (Serial[8:1] == 8'h3C) begin // U: rotate z axis(screen) left
+                rotate_z_input <= rotate_z_input + (16'd1 << 4);
+            end
+
+            // else if (Serial[8:1] == 8'h44) begin // D: rotate z axis(screen) right
+            //     rotate_z_input <= rotate_z_input + (16'd1 << 4);
+            // end
+
+
             else if (Serial[8:1] == 8'h1C) begin // D: move right
-                translate <= translate + (16'd1 << 4);
+                translate_x <= translate_x + (16'd1 << 4);
             end
             else if (Serial[8:1] == 8'h23) begin // A: move left
-                translate <= translate - (16'd1 << 4);
+                translate_x <= translate_x - (16'd1 << 4);
             end
+
+            else if (Serial[8:1] == 8'h1D) begin // W: move away
+                translate_z <= translate_z + (16'd1 << 4);
+            end
+
+            else if (Serial[8:1] == 8'h1B) begin // S: move towards
+                translate_z <= translate_z - (16'd1 << 4);
+            end
+
             else if (Serial[8:1] == 8'h2C) begin // T: change texture
                 // texture_index <= texture_index + 1;
                 texture_index <= texture_index + 1;
