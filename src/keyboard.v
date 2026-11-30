@@ -118,7 +118,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
             light_rotation_mode <= 0;
             // translate <= 0;
             translate_x <= 0; 
-            translate_z <= 0; 
+            translate_z <= 16'd3072; 
             texture_index <= 0;
             object_index <= 0;
         end
