@@ -6,7 +6,7 @@ img0 = img0.resize((64, 64))
 img1 = Image.open("assets/bricks.jpg").convert("RGB")
 img1 = img1.resize((64, 64))
 
-img2 = Image.open("assets/cloth.jpg").convert("RGB")
+img2 = Image.open("assets/AB5C1974468706573D797538C7DAA3D6_0.png").convert("RGB")
 img2 = img2.resize((64, 64))
 
 img3 = Image.open("assets/crystals.jpg").convert("RGB")
