@@ -9,7 +9,7 @@ img1 = img1.resize((64, 64))
 img2 = Image.open("assets/jet.jpg").convert("RGB")
 img2 = img2.resize((64, 64))
 
-img3 = Image.open("assets/crystals.jpg").convert("RGB")
+img3 = Image.open("assets/true.jpg").convert("RGB")
 img3 = img3.resize((64, 64))
 
 images = [img0, img1, img2, img3]
