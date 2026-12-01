@@ -4,17 +4,6 @@ module render_controller (
 
     // input wire [11:0] rotate, // inputs for rotate and translate
 
-<<<<<<< HEAD
-    input wire [11:0] x_rotate;
-    input wire [11:0] y_rotate;
-    input wire [11:0] z_rotate;
-
-    input wire [11:0] light_rotate,
-    // input wire [15:0] translate,
-
-    input wire [15:0] translate_x;
-    input wire [15:0] translate_z; 
-=======
     input wire [11:0] x_rotate,
     input wire [11:0] y_rotate,
     input wire [11:0] z_rotate,
@@ -26,7 +15,6 @@ module render_controller (
     input wire [15:0] translate_x,
     input wire [15:0] translate_y,
     input wire [15:0] translate_z, 
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
 
     input [1:0] texture_index,
     input [11:0] object_index,
@@ -55,17 +43,11 @@ module render_controller (
     reg [11:0] prev_rotate_z;
 
     reg [11:0] prev_light_rotate;
-<<<<<<< HEAD
-    // reg [15:0] prev_translate;
-
-    reg [15:0] prev_translate_x; 
-=======
     reg [11:0] prev_light_rotate_x;
     // reg [15:0] prev_translate;
 
     reg [15:0] prev_translate_x; 
     reg [15:0] prev_translate_y; 
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
     reg [15:0] prev_translate_z;  
 
 
@@ -74,21 +56,12 @@ module render_controller (
 
     reg [11:0] curr_triangle;
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
     // reg [12:0] object_ends [0:4095];
     // initial begin // store the triangle number that each object ends at
     //     $readmemh("object_ends.hex", object_ends);
     // end
 
-<<<<<<< HEAD
-
-    reg [12:0] object_ends [0:4];
-=======
     reg [12:0] object_ends [0:5];
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
     initial begin // store the triangle number that each object ends at
         `ifdef DESIM
             $readmemh("object_ends.hex", object_ends);
@@ -180,12 +153,8 @@ module render_controller (
 
         // .translate(translate),
         .x_transform(translate_x),
-<<<<<<< HEAD
-        .x_transform(translate_z), 
-=======
         .y_transform(translate_y),
         .z_transform(translate_z), 
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
 
 
         // .rotate(rotate),
