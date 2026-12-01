@@ -7,20 +7,12 @@
         input rst,
         input start,
 
-<<<<<<< HEAD
-        //input mode, // placeholder for keyboard
-        // input signed [15:0] translate, // either -1 or 1
-
-        input signed [15:0] x_transform; 
-        input signed [15:0] z_transform;
-=======
         // input mode, // placeholder for keyboard
         // input signed [15:0] translate, // either -1 or 1
 
         input signed [15:0] x_transform, 
         input signed [15:0] y_transform, 
         input signed [15:0] z_transform,
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
 
         //input [13:0] rotate; // temp rotation along the x axis??? 
 

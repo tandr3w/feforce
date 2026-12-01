@@ -29,10 +29,7 @@ module keyboard (clk, reset, PS2_CLK, PS2_DAT, rotate_x_input, rotate_y_input, r
     output reg [11:0] light_rotate_x;
     output reg light_rotation_mode;
     output reg signed [15:0] translate_x; 
-<<<<<<< HEAD
-=======
     output reg signed [15:0] translate_y;
->>>>>>> 8113b8b0d3364b9afbf21e9169df3b825c9d0d25
     output reg signed [15:0] translate_z;
 
 
