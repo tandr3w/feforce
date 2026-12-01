@@ -173,7 +173,7 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
 
 
     // near plane checks
-    reg bn0,bn1,bn2; 
+    reg bn0,bn1,bn2, ledge0, ledge1, ledge2, redge0, redge1, redge2, tedge0, tedge1, tedge2, bedge0, bedge1, bedge2; 
 
     always @ (posedge clk or posedge rst) begin
         if  (rst) begin
@@ -183,6 +183,23 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
             bn0 <= 0;
             bn1 <= 0;
             bn2 <= 0; 
+            
+            tedge0 <= 0;
+            tedge1 <= 0;
+            tedge2 <= 0; 
+
+            bedge0 <= 0;
+            bedge1 <= 0;
+            bedge2 <= 0; 
+
+            ledge0 <= 0;
+            ledge1 <= 0;
+            ledge2 <= 0; 
+
+            redge0 <= 0;
+            redge1 <= 0;
+            redge2 <= 0; 
+
             can_draw <= 1; 
             state <= IDLE; 
         end 
@@ -194,6 +211,22 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
                 bn0 <= 0;
                 bn1 <= 0;
                 bn2 <= 0; 
+
+                tedge0 <= 0;
+                tedge1 <= 0;
+                tedge2 <= 0; 
+
+                bedge0 <= 0;
+                bedge1 <= 0;
+                bedge2 <= 0; 
+
+                ledge0 <= 0;
+                ledge1 <= 0;
+                ledge2 <= 0; 
+
+                redge0 <= 0;
+                redge1 <= 0;
+                redge2 <= 0; 
                 if (start) begin 
                     state <= LOAD_W0;
                 end
@@ -215,7 +248,7 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
 
             end
 
-            NP_COMPUTE: begin 
+            NP_COMPUTE: begin // actually this also includes edges
                 if (z0 < n) begin
                     bn0 <= 1; 
 
@@ -231,13 +264,78 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
 
                 end
 
+
+                if (y0 > t) begin // greater than top
+                    tedge0 <= 1;  
+
+                end
+
+                if (y1 > t) begin
+                    tedge1 <= 1;  
+
+                end
+
+                if (y2 > t) begin
+                    tedge2 <= 1;  
+
+                end
+
+                if (y0 < b) begin // less than bottom
+                    bedge0 <= 1;  
+
+                end
+
+                if (y1 < b) begin
+                    bedge1 <= 1;  
+
+                end
+
+                if (y2 < b) begin
+                    bedge2 <= 1;  
+
+                end
+
+                if (x0 < l) begin
+                    ledge0 <= 1;  
+
+                end
+
+                if (x1 < l) begin
+                    ledge1 <= 1;  
+
+                end
+
+                if (x2 < l) begin
+                    ledge2 <= 1;  
+
+                end
+
+
+                if (x0 > r) begin
+                    redge0 <= 1;  
+
+                end
+
+                if (x1 > r) begin
+                    redge1 <= 1;  
+
+                end
+
+                if (x2 > r) begin
+                    redge2 <= 1;  
+
+                end
+
+
+
+
                 state <= COMPUTE; 
 
             end
 
             COMPUTE: begin
 
-                if (bn0 | bn1 | bn2) begin // if one of the vertices is behind near just dont do anything 
+                if (bn0 | bn1 | bn2 | tedge0 | tedge1 | tedge2 | bedge0 | bedge1 | bedge2 | ledge0 | ledge1 | ledge2 | redge0 | redge1 | redge2) begin // if one of the vertices is behind near just dont do anything 
                     can_draw <= 0; 
                     state <= DONE; 
                 end
