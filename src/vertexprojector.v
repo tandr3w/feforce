@@ -241,18 +241,20 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
                     can_draw <= 0; 
                     state <= DONE; 
                 end
+                else begin 
+                    x0_out <= product_x0 >> 13;
+                    x1_out <= product_x1 >> 13;
+                    x2_out <= product_x2 >> 13; 
 
-                x0_out <= product_x0 >> 13;
-                x1_out <= product_x1 >> 13;
-                x2_out <= product_x2 >> 13; 
+                    y0_out <= product_y0 >> 13;
+                    y1_out <= product_y1 >> 13;
+                    y2_out <= product_y2 >> 13; 
 
-                y0_out <= product_y0 >> 13;
-                y1_out <= product_y1 >> 13;
-                y2_out <= product_y2 >> 13; 
-
-                z0_out <= product_z0 >> 13;
-                z1_out <= product_z1 >> 13;
-                z2_out <= product_z2 >> 13;
+                    z0_out <= product_z0 >> 13;
+                    z1_out <= product_z1 >> 13;
+                    z2_out <= product_z2 >> 13;
+                end
+                
                 
                 state <= DONE; 
 
