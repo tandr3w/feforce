@@ -28,7 +28,9 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
     // calculated depth?
     output reg [15:0] w0_out_recip, w1_out_recip, w2_out_recip, // w out
 
-    output reg is_done
+    output reg is_done,
+
+    output reg can_draw // near plane shi
     // fixed point check later
 
    
@@ -56,6 +58,7 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
     parameter LOAD_W0 = 3'b001;
     parameter LOAD_W1 = 3'b010;
     parameter LOAD_W2 = 3'b011;
+    parameter NP_COMPUTE = 3'b111; 
     parameter COMPUTE = 3'b100;
     parameter DONE = 3'b101; 
 
@@ -166,15 +169,31 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
     assign product_z1 = (z1_val * $signed({1'b0, w1_out_recip}));
     assign product_z2 = (z2_val * $signed({1'b0, w2_out_recip}));
 
+
+
+
+    // near plane checks
+    reg bn0,bn1,bn2; 
+
     always @ (posedge clk or posedge rst) begin
         if  (rst) begin
             is_done <= 0; 
+
+            // set near plane checks to 0
+            bn0 <= 0;
+            bn1 <= 0;
+            bn2 <= 0; 
+            can_draw <= 1; 
             state <= IDLE; 
         end 
         else begin 
             case (state)
             IDLE: begin 
                 is_done <= 0;
+                can_draw <= 1; 
+                bn0 <= 0;
+                bn1 <= 0;
+                bn2 <= 0; 
                 if (start) begin 
                     state <= LOAD_W0;
                 end
@@ -192,11 +211,37 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
 
             LOAD_W2: begin 
                 w2_out_recip <= w_data;
+                state <= NP_COMPUTE; 
+
+            end
+
+            NP_COMPUTE: begin 
+                if (z0 < n) begin
+                    bn0 <= 1; 
+
+                end
+
+                if (z1 < n) begin
+                    bn1 <= 1; 
+
+                end
+
+                if (z2 < n) begin
+                    bn2 <= 1; 
+
+                end
+
                 state <= COMPUTE; 
 
             end
 
             COMPUTE: begin
+
+                if (bn0 | bn1 | bn2) begin // if one of the vertices is behind near just dont do anything 
+                    can_draw <= 0; 
+                    state <= DONE; 
+                end
+
                 x0_out <= product_x0 >> 13;
                 x1_out <= product_x1 >> 13;
                 x2_out <= product_x2 >> 13; 
@@ -208,6 +253,7 @@ module vertex_projector ( // i should output new coords x0,y0 ... to x2,y2 based
                 z0_out <= product_z0 >> 13;
                 z1_out <= product_z1 >> 13;
                 z2_out <= product_z2 >> 13;
+                
                 state <= DONE; 
 
             end

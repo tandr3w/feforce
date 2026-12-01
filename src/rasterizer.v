@@ -26,6 +26,7 @@ endmodule
 module rasterizer (
     input clk,
     input rst,
+    input can_draw, 
     input signed [15:0] normal_x_in, normal_y_in, normal_z_in,
     input signed [15:0] light_x_in, light_y_in, light_z_in,
     input [5:0] u0_in, u1_in, u2_in, v0_in, v1_in, v2_in,
@@ -356,7 +357,7 @@ module rasterizer (
             case (state)
                 IDLE: begin
                     done_d0 <= 0;
-                    if (start) begin
+                    if (start & can_draw) begin
                         // Store triangle in a register so we don't need to worry about inputs changing
                         x0 <= x0_in;
                         x1 <= x1_in;

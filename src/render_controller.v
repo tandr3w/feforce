@@ -100,6 +100,7 @@ module render_controller (
     wire signed [15:0] y0_out, y1_out, y2_out;
     wire [15:0] w_recip_0, w_recip_1, w_recip_2; // stores depth of the vertex
     wire projector_done;
+    wire not_near_plane; 
     reg projector_start;
 
     reg transformer_start; 
@@ -142,7 +143,8 @@ module render_controller (
         .y0_out(y0_out), .y1_out(y1_out), .y2_out(y2_out),
 
         .w0_out_recip(w_recip_0), .w1_out_recip(w_recip_1), .w2_out_recip(w_recip_2),
-        .is_done(projector_done)
+        .is_done(projector_done),
+        .can_draw(not_near_plane)
     );
 
 
@@ -230,6 +232,8 @@ module render_controller (
         .clk(clk),
         .rst(rst),
 
+
+        .can_draw(not_near_plane),
         // .normal_x_in(normal_x), .normal_y_in(normal_y), .normal_z_in(normal_z),
         .normal_x_in(nx_transformed), .normal_y_in(ny_transformed), .normal_z_in(nz_transformed),
         .light_x_in(light_x_transformed), .light_y_in(light_y_transformed), .light_z_in(light_z_transformed),
