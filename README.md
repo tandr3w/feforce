@@ -22,7 +22,7 @@ Open the project in Quartus using `feforce.qpf`. Python scripts are provided in 
 
 Press KEY[0] for reset.
 
-| Key / Indicator | Function |
+| Key | Function |
 | :---: | --- |
 | `W` / `S` | Move object up / down |
 | `A` / `D` | Move object left / right |
