@@ -2,14 +2,16 @@
 
 A basic rasterizer and 3D graphics engine written in Verilog for the **Terasic DE1-SoC FPGA**. 
 
+<img width="370" height="270" alt="IMG_4242" src="https://github.com/tandr3w/feforce/blob/main/tools/assets/IMG_4242.jpg" />
+
 ## Features
 
 * Triangle rasterization.
 * Loading and rendering triangles and vertices from memory.
-* Affine textures based on the texture loaded in memory.
-* Directional (diffuse) lighting.
-* Vertex projections and transformations.
-* Depth buffering and back face culling.
+* Texture mapping based on the texture loaded in memory.
+* Configurable directional (diffuse) lighting.
+* Vertex projections and transformations across all axes.
+* Depth buffering, back-face culling, and near-plane clipping.
 * Output @ 60FPS on 640x480 VGA output (the internal logic is in 320x240, which is upscaled 2x).
 
 ## Usage
@@ -18,7 +20,19 @@ Open the project in Quartus using `feforce.qpf`. Python scripts are provided in 
 
 ## Controls
 
-Press KEY[0] for reset. Press A to translate left, and D to translate right. Press R to rotate. Press t to change textures.
+Press KEY[0] for reset.
+
+| Key / Indicator | Function |
+| :---: | --- |
+| `W` / `S` | Move object up / down |
+| `A` / `D` | Move object left / right |
+| `Q` / `E` | Move object away from / towards camera |
+| `I` / `K` | Rotate around X-axis |
+| `J` / `L` | Rotate around Y-axis |
+| `U` | Rotate around Z-axis |
+| `G` | Toggle between object and light rotation |
+| `O` | Cycle through objects |
+| `T` | Cycle through textures |
 
 ## Testing
 
