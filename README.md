@@ -29,9 +29,9 @@ Press KEY[0] for reset.
 | `Q` / `E` | Move object away from / towards camera |
 | `I` / `K` | Rotate around X-axis |
 | `J` / `L` | Rotate around Y-axis |
-| `U` | Rotate around Z-axis |
+| `U` / `O` | Rotate around Z-axis |
 | `G` | Toggle between object and light rotation |
-| `O` | Cycle through objects |
+| `P` | Cycle through objects |
 | `T` | Cycle through textures |
 
 ## Testing
