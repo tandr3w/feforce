@@ -1,6 +1,6 @@
 # FeForce
 
-A basic rasterizer and 3D graphics engine written in Verilog for the **Terasic DE1-SoC FPGA**. 
+A basic rasterizer and 3D graphics engine written in Verilog for Altera FPGAs
 
 <img width="370" height="270" alt="IMG_4242" src="https://github.com/tandr3w/feforce/blob/main/tools/assets/IMG_4242.jpg" />
 
